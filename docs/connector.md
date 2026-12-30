@@ -1,6 +1,8 @@
-# What the connector must return
+# What your connector must return
 
-The page calls five read-only tools. Each returns JSON, with the field names used by the Google Health API v4. Extra fields are ignored. Missing readings can be left out, and the page shows a gap.
+Use this to check the MCP server you already run. It doesn't matter where it's hosted, as long as Claude can reach it and it offers the five read-only tools below.
+
+Each tool returns JSON, with the field names used by the Google Health API v4. Extra fields are ignored. Missing readings can be left out, and the page shows a gap.
 
 Dates are `YYYY-MM-DD`. Times are local, with no offset, such as `2030-01-02T06:50`. End dates are inclusive, except `end` in `heart_rate`.
 

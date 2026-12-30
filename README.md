@@ -1,6 +1,10 @@
 # Vitalis
 
-A one-file health dashboard for Claude. It reads your own wearable through a connector and shows recovery, strain, sleep, stress, overnight vitals, a body age estimate, a habit journal and a coach you can ask.
+**You already got your Fitbit data into Claude. This is the dashboard for it.**
+
+You set up the GCP project, turned on the Google Health API, sorted out OAuth and deployed an MCP server on a Cloudflare Worker. Now Claude can read your watch, but all you get is chat replies. Vitalis is the missing front end: one HTML file that runs as a Claude artifact and calls the connector you already have.
+
+It shows recovery, strain, sleep stages, stress, overnight vitals, a body age estimate and a habit journal, plus a coach you can ask. There's no extra backend, build step or API key.
 
 | Today | Sleep | Body |
 |---|---|---|
@@ -8,18 +12,31 @@ A one-file health dashboard for Claude. It reads your own wearable through a con
 
 The screenshots use made-up data.
 
-## Try it
+## Is this for you?
 
-Open `index.html` in a browser. Outside Claude it runs on sample data, so you can look around without a watch or an account.
+**Yes, if you already have:**
 
-## Use your own data
+- a Fitbit or Pixel Watch syncing to Google Health
+- a GCP project with the Google Health API and an OAuth client
+- an MCP server in front of it, on a Cloudflare Worker or any other host
+- that server added to Claude as a connector, and a Claude account that can create artifacts
 
-You need a Claude account that can create artifacts, and a connector (MCP server) that gives Claude your health data. **This repo does not include a connector.** The page works with any connector that offers the five tools in [docs/connector.md](docs/connector.md).
+**Not yet, if you're starting from zero.** This repo doesn't include the Worker or a guide to setting up GCP. You can still open `index.html` in a browser and look around with sample data.
 
-1. Add your connector to Claude.
-2. If it isn't called `Fitbit`, change `CONNECTOR` near the top of the script in `index.html`, and the server name in `capabilities.json`.
-3. Give Claude both files and ask: "Create an artifact from this index.html, and declare the capabilities in capabilities.json."
-4. Open the artifact and allow the connector when asked.
+```
+Watch -> Google Health API (your GCP project) -> MCP server (your Worker) -> Claude -> Vitalis
+```
+
+## Set it up
+
+1. **Match the tools.** Vitalis calls five read-only tools: `daily_summary`, `sleep`, `exercises`, `heart_rate` and `profile`. Compare yours with [docs/connector.md](docs/connector.md). If your Worker already passes Google's field names through, you may only need to rename tools or wrap the results.
+2. **Match the name.** If your connector isn't called `Fitbit` in Claude, change `CONNECTOR` near the top of the script in `index.html`, and the server name in `capabilities.json`.
+3. **Create the artifact.** Give Claude both files and ask: "Create an artifact from this index.html, and declare the capabilities in capabilities.json."
+4. **Open it** and allow the connector when asked.
+
+Your Worker's address and your Google credentials never go in these files. The page asks Claude for the connector by name, and Claude makes the call.
+
+If your tools have different names or shapes, you can also give Claude `docs/connector.md` and your Worker's code and ask it to add what's missing.
 
 ## Where your data goes
 
