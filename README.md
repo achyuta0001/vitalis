@@ -8,7 +8,7 @@ For people who have already set up a GCP project with the Google Health API and 
 |---|---|---|
 | ![Today](docs/today.png) | ![Sleep](docs/sleep.png) | ![Body](docs/body.png) |
 
-The screenshots use made-up data. **[See the live demo and full explainer](https://achyuta0001.github.io/vitalis/docs/)**, or download the repo and open `docs/index.html`.
+The screenshots use made-up data. For a live demo and the full explainer, download the repo and open `docs/index.html`.
 
 ## Pick your pieces
 
