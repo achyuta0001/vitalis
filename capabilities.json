@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": [
+      { "server": "Fitbit", "tools": ["daily_summary", "sleep", "exercises", "heart_rate", "profile"] }
+    ]
+  },
+  "db": {},
+  "user": {},
+  "sample": {}
+}
