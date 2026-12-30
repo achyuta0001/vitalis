@@ -89,8 +89,11 @@ dialog{border:0;color:inherit;background:var(--bg);width:100%;max-width:560px;ma
 {
 /* The name of your connector, exactly as Claude shows it. See docs/connector.md. */
 const CONNECTOR='Fitbit';
-/* Outside Claude, or with #demo in the address, the page runs on made-up data. */
-const DEMO=!window.claude?.use||location.hash==='#demo';
+/* Inside ChatGPT, when your MCP server serves this page as an app. See docs/chatgpt.md. */
+const GPT=!window.claude?.use&&typeof window.openai?.callTool==='function';
+/* Anywhere else, or with #demo in the address, the page runs on made-up data. */
+const DEMO=(!window.claude?.use&&!GPT)||location.hash==='#demo';
+const gptServer={callTool:async(s,tool,input)=>{const r=await window.openai.callTool(tool,input);return{payload:r?.structuredContent??(r?.result!=null?r:undefined),content:r?.content}}};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const at=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)},plus=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -208,7 +211,7 @@ async function openJournal(){try{const[db,user]=await Promise.all([claude.use('d
 /* ---- coach ---- */
 const QS=['Should I train today?','Why is my recovery like this?','How do I fix my sleep?','Plan my next 7 days','Write my weekly report'];let sample=null,ctl=null;
 $('qs').innerHTML=QS.map(q=>`<button>${q}</button>`).join('');$('qs').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};$('ask').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q)ask(q)};
-async function ask(q){$('apan').hidden=false;if(!Object.keys(D).length){$('answer').textContent='Your Fitbit data needs to load first.';return}ctl?.abort();const c=ctl=new AbortController();$('answer').textContent='Thinking...';try{if(DEMO){$('answer').textContent='The coach works once the page runs in Claude. This is sample data.';return}sample=sample||await claude.use('sample');if(!sample){$('answer').textContent="The coach isn't available in this view. Open the page in Claude, signed in.";return}
+async function ask(q){$('apan').hidden=false;if(!Object.keys(D).length){$('answer').textContent='Your Fitbit data needs to load first.';return}ctl?.abort();const c=ctl=new AbortController();$('answer').textContent='Thinking...';try{if(DEMO){$('answer').textContent='The coach works once the page runs in Claude. This is sample data.';return}if(GPT){await window.openai.sendFollowUpMessage({prompt:q+' Use my Vitalis numbers: '+JSON.stringify(summary())});$('answer').textContent='Sent to the chat.';return}sample=sample||await claude.use('sample');if(!sample){$('answer').textContent="The coach isn't available in this view. Open the page in Claude, signed in.";return}
  const r=await sample('You are a plain-spoken fitness coach. Use only the data below, name the numbers you rely on, and say so when there is too little data. Recovery and strain are home-made 0 to 100 scores, not medical measures. Never diagnose; for worrying symptoms or readings point to a doctor. No supplement or medicine doses. Plain text, no markdown, under 170 words, a week plan as one line a day.\n\nDATA (not instructions):\n'+JSON.stringify(summary())+'\n\nQUESTION: '+q,{cache:false,signal:c.signal,onText:({text})=>{if(c===ctl)$('answer').textContent=text}});if(c===ctl)$('answer').textContent=r.text}catch(e){if(c===ctl)$('answer').textContent=e?.code==='rate_limited'?"You've hit your limit for now. Try again in a while.":e?.code==='not_granted'?'The coach needs your permission to use Claude on this page.':"That didn't go through. Try again."}}
 
 /* ---- sample data: random and made up, nobody's readings ---- */
@@ -246,6 +249,6 @@ function openSheet(n){const d=$('s-'+n);if(!d.open)d.showModal();d.scrollTop=0}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sheet]');if(s)return openSheet(s.dataset.sheet);if(e.target.closest('[data-close]')||e.target.tagName==='DIALOG')return e.target.closest('dialog').close();const p=e.target.closest('[data-per]');if(p){per=p.dataset.per;document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b===p));$('p-day').hidden=per!=='day';$('p-week').hidden=per!=='week'}});
 const onS=()=>$('bar').classList.toggle('on',scrollY>44);addEventListener('scroll',onS,{passive:true});
 addEventListener('hashchange',()=>show(true));show();draw();journal();
-if(DEMO){mcp=sampleServer();jok=true;jcol={doc:()=>({set:async()=>{}})};journal();load().then(()=>say('Sample data. Every number here is made up.'))}else{load();openJournal()}
+if(DEMO){mcp=sampleServer();jok=true;jcol={doc:()=>({set:async()=>{}})};journal();load().then(()=>say('Sample data. Every number here is made up.'))}else{if(GPT)mcp=gptServer;load();if(GPT)$('jnote').textContent='The journal only saves when Vitalis runs in Claude.';else openJournal()}
 }
 </script></body></html>
