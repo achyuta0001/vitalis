@@ -1,0 +1,23 @@
+name = "vitalis"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[rules]]
+type = "Data"
+globs = ["**/*.png"]
+fallthrough = true
+
+[vars]
+VITALIS_TIME_ZONE = "UTC"
+VITALIS_WAKE = "07:00"
+VITALIS_GOAL_MINUTES = "480"
+VITALIS_MESSAGE_FORMAT = "plain"
+
+# Morning message. Times are UTC.
+# [triggers]
+# crons = ["0 7 * * *"]

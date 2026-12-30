@@ -1,0 +1,11 @@
+{
+  "name": "vitalis",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "sync": "cp core/scores.mjs skill/vitalis/scripts/scores.mjs",
+    "dev": "npx wrangler dev --config worker/wrangler.toml"
+  }
+}

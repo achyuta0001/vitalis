@@ -1,12 +1,12 @@
 # Vitalis in ChatGPT and Dots (experimental)
 
-ChatGPT can't open a Claude artifact. It can show a page that your own MCP server sends it, and a dot uses the same plugins as the rest of ChatGPT. So your Worker serves `index.html`, and the page calls your five tools through ChatGPT.
+ChatGPT can't open a Claude artifact. It can show a page that your own MCP server sends it, and a dot uses the same plugins as the rest of ChatGPT. So your Worker serves `dashboard/index.html`, and the page calls your five tools through ChatGPT.
 
 **The page side has only been tested against a stand-in for ChatGPT, and the server code below is an untested sketch.** Adapt it to your Worker. OpenAI's guide is at https://developers.openai.com/plugins/build/chatgpt-ui
 
 ## 1. Serve the page from your Worker
 
-Copy `index.html` into your Worker's source as `vitalis.html`, then register it with your MCP server:
+Copy `dashboard/index.html` into your Worker's source as `vitalis.html`, then register it with your MCP server:
 
 ```ts
 import page from "./vitalis.html";

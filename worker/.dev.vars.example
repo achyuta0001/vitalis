@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local runs. Never commit .dev.vars.
+VITALIS_PASSWORD=
+VITALIS_WIDGET_TOKEN=
+VITALIS_MESSAGE_URL=
